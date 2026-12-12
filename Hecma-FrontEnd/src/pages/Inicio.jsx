@@ -53,7 +53,11 @@ export default function Inicio() {
               <div className="carousel-inner">
                 {destacados.map((producto, index) => (
                   <div key={producto.id} className={`carousel-item ${index === 0 ? 'active' : ''}`}>
-                    <img src={producto.imagen} className="d-block w-100 foto-producto" alt={producto.nombre} />
+                    <img
+                      src={index === 0 ? '/referencia-hecma/products/hero-mantenedor.png' : producto.imagen}
+                      className="d-block w-100 foto-producto"
+                      alt={producto.nombre}
+                    />
                   </div>
                 ))}
               </div>

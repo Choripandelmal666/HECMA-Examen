@@ -6,6 +6,7 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const [usuario, setUsuario] = useState(null)
+  const [menuAbierto, setMenuAbierto] = useState(false)
 
   useEffect(() => {
     function leer() {
@@ -29,10 +30,20 @@ export default function Navbar() {
     <nav className="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to={vendedor ? '/productos' : '/'}>
-          <img src="/imagenes/logo-hecma.jpg" alt="HECMA Comercializadora" className="navbar-logo" />
+          <img src="/referencia-hecma/hecma-logo.png" alt="HECMA Comercializadora" className="navbar-logo" />
         </Link>
 
-        <div className="navbar-nav flex-row flex-wrap gap-3">
+        <button
+          type="button"
+          className="navbar-toggler d-lg-none"
+          aria-label="Abrir menú"
+          aria-expanded={menuAbierto}
+          onClick={() => setMenuAbierto((valor) => !valor)}
+        >
+          <span className="navbar-toggler-icon" />
+        </button>
+
+        <div className={`navbar-nav flex-row flex-wrap gap-3 hecma-nav-links ${menuAbierto ? 'show-mobile' : ''}`}>
           {vendedor ? (
             <>
               <Link className="nav-link" to="/productos">Productos</Link>
@@ -42,9 +53,6 @@ export default function Navbar() {
             <>
               <Link className="nav-link" to="/">Inicio</Link>
               <Link className="nav-link" to="/productos">Catálogo</Link>
-              <Link className="nav-link" to="/categorias">Categorías</Link>
-              <Link className="nav-link" to="/ofertas">Ofertas</Link>
-              <Link className="nav-link" to="/carrito">Carrito</Link>
               <Link className="nav-link" to="/blog">Noticias</Link>
               <Link className="nav-link" to="/contacto">Contacto</Link>
               {admin && <Link className="nav-link" to="/ordenes">Órdenes</Link>}
