@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.hecma.dto.Requests.PedidoRequest;
@@ -37,6 +39,6 @@ public class PedidoController {
 
 	@PostMapping
 	public PedidoResponse crear(@RequestBody PedidoRequest datos) {
-		return hecmaService.crearPedido(datos);
+		throw new ResponseStatusException(HttpStatus.GONE, "Inicia el pago mediante Transbank desde el checkout.");
 	}
 }

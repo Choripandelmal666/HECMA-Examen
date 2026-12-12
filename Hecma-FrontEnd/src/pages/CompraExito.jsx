@@ -1,6 +1,13 @@
-﻿import { Link } from 'react-router-dom'
+﻿import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 
-export default function CompraExito() {
+export default function CompraExito({ vaciarCarrito }) {
+  const vaciarCarritoAlEntrar = useRef(vaciarCarrito)
+
+  useEffect(() => {
+    vaciarCarritoAlEntrar.current?.()
+  }, [])
+
   return (
     <section className="text-center">
       <h1>Compra exitosa</h1>

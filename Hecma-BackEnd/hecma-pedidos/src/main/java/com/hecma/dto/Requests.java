@@ -77,6 +77,7 @@ public class Requests {
 		public Long usuarioId;
 		public String nombre;
 		public String direccion;
+		public String correo;
 		public List<ItemRequest> items = new ArrayList<>();
 	}
 

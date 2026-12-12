@@ -50,6 +50,8 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/usuarios/registro", "/api/usuarios/login").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/pagos/transbank/iniciar", "/api/pagos/transbank/retorno").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/pagos/transbank/retorno").permitAll()
 						.requestMatchers("/api/health", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/ofertas/**", "/api/blog/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/contacto").permitAll()

@@ -35,11 +35,20 @@ public class Pedido {
 	@Column(nullable = false, length = 255)
 	private String direccion;
 
+	@Column(name = "correo_pago", length = 254)
+	private String correoPago;
+
 	@Column(nullable = false, precision = 10, scale = 2)
 	private BigDecimal total;
 
 	@Column(nullable = false, length = 30)
 	private String estado;
+
+	@Column(name = "transbank_token", unique = true, length = 64)
+	private String transbankToken;
+
+	@Column(name = "transbank_buy_order", unique = true, length = 26)
+	private String transbankBuyOrder;
 
 	@Column(name = "creado_en")
 	private LocalDateTime creadoEn;
@@ -62,10 +71,16 @@ public class Pedido {
 	public void setNombreEntrega(String nombreEntrega) { this.nombreEntrega = nombreEntrega; }
 	public String getDireccion() { return direccion; }
 	public void setDireccion(String direccion) { this.direccion = direccion; }
+	public String getCorreoPago() { return correoPago; }
+	public void setCorreoPago(String correoPago) { this.correoPago = correoPago; }
 	public BigDecimal getTotal() { return total; }
 	public void setTotal(BigDecimal total) { this.total = total; }
 	public String getEstado() { return estado; }
 	public void setEstado(String estado) { this.estado = estado; }
+	public String getTransbankToken() { return transbankToken; }
+	public void setTransbankToken(String transbankToken) { this.transbankToken = transbankToken; }
+	public String getTransbankBuyOrder() { return transbankBuyOrder; }
+	public void setTransbankBuyOrder(String transbankBuyOrder) { this.transbankBuyOrder = transbankBuyOrder; }
 	public LocalDateTime getCreadoEn() { return creadoEn; }
 	public void setCreadoEn(LocalDateTime creadoEn) { this.creadoEn = creadoEn; }
 	public List<PedidoItem> getItems() { return items; }

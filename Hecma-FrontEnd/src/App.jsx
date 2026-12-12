@@ -156,7 +156,7 @@ function App() {
             }
           />
           <Route path="/checkout" element={<RutaPorRol roles={TIENDA}><Checkout carrito={carrito} vaciarCarrito={vaciarCarrito} /></RutaPorRol>} />
-          <Route path="/compra-exito" element={<RutaPorRol roles={TIENDA}><CompraExito /></RutaPorRol>} />
+          <Route path="/compra-exito" element={<RutaPorRol roles={TIENDA}><CompraExito vaciarCarrito={vaciarCarrito} /></RutaPorRol>} />
           <Route path="/compra-error" element={<RutaPorRol roles={TIENDA}><CompraError /></RutaPorRol>} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />

@@ -1,13 +1,15 @@
 ﻿import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { obtenerUsuarioActual } from '../data/auth'
-import { crearPedido } from '../data/api'
+import { iniciarPagoTransbank } from '../data/api'
 
-export default function Checkout({ carrito, vaciarCarrito }) {
+export default function Checkout({ carrito }) {
   const navigate = useNavigate()
   const [nombre, setNombre] = useState('')
+  const [correo, setCorreo] = useState(() => obtenerUsuarioActual()?.correo || '')
   const [direccion, setDireccion] = useState('')
   const [error, setError] = useState('')
+  const [procesando, setProcesando] = useState(false)
 
   const total = carrito.reduce(
     (suma, item) => suma + item.precio * item.cantidad,
@@ -22,28 +24,38 @@ export default function Checkout({ carrito, vaciarCarrito }) {
       return
     }
 
-    if (!nombre.trim() || !direccion.trim()) {
-      setError('Completa nombre y dirección de entrega.')
+    if (!nombre.trim() || !correo.trim() || !direccion.trim()) {
+      setError('Completa nombre, correo y dirección de entrega.')
       return
     }
 
+    setProcesando(true)
+    setError('')
     try {
       const usuario = obtenerUsuarioActual()
-      await crearPedido({
+      const pago = await iniciarPagoTransbank({
         usuarioId: usuario?.id || null,
         nombre: nombre.trim(),
+        correo: correo.trim(),
         direccion: direccion.trim(),
         items: carrito.map((item) => ({
           productoId: item.id,
-          nombre: item.nombre,
-          precio: item.precio,
           cantidad: item.cantidad,
         })),
       })
-      vaciarCarrito?.()
-      navigate('/compra-exito')
-    } catch {
-      navigate('/compra-error')
+      const formulario = document.createElement('form')
+      formulario.method = 'POST'
+      formulario.action = pago.url
+      const campoToken = document.createElement('input')
+      campoToken.type = 'hidden'
+      campoToken.name = 'token_ws'
+      campoToken.value = pago.token
+      formulario.appendChild(campoToken)
+      document.body.appendChild(formulario)
+      formulario.submit()
+    } catch (pagoError) {
+      setError(pagoError.message || 'No fue posible iniciar el pago. Intenta nuevamente.')
+      setProcesando(false)
     }
   }
 
@@ -64,6 +76,18 @@ export default function Checkout({ carrito, vaciarCarrito }) {
           />
         </div>
         <div className="mb-3">
+          <label className="form-label">Correo para la confirmación</label>
+          <input
+            className="form-control"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
+        </div>
+        <div className="mb-3">
           <label className="form-label">Dirección de entrega</label>
           <input
             className="form-control"
@@ -71,8 +95,8 @@ export default function Checkout({ carrito, vaciarCarrito }) {
             onChange={(e) => setDireccion(e.target.value)}
           />
         </div>
-        <button type="submit" className="btn btn-primary">
-          Confirmar pago
+        <button type="submit" className="btn btn-primary" disabled={procesando}>
+          {procesando ? 'Conectando con Transbank...' : 'Pagar con Transbank'}
         </button>
       </form>
 

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.hecma.dto.Requests.ContactoRequest;
 import com.hecma.dto.Responses.MensajeResponse;
+import com.hecma.service.EmailNotificationService;
 import com.hecma.service.HecmaService;
 
 @RestController
@@ -17,9 +18,11 @@ import com.hecma.service.HecmaService;
 public class ContactoController {
 
 	private final HecmaService hecmaService;
+	private final EmailNotificationService emailNotificationService;
 
-	public ContactoController(HecmaService hecmaService) {
+	public ContactoController(HecmaService hecmaService, EmailNotificationService emailNotificationService) {
 		this.hecmaService = hecmaService;
+		this.emailNotificationService = emailNotificationService;
 	}
 
 	@GetMapping
@@ -29,6 +32,8 @@ public class ContactoController {
 
 	@PostMapping
 	public MensajeResponse crear(@RequestBody ContactoRequest datos) {
-		return hecmaService.crearMensaje(datos);
+		MensajeResponse mensaje = hecmaService.crearMensaje(datos);
+		emailNotificationService.notificarContacto(mensaje);
+		return mensaje;
 	}
 }

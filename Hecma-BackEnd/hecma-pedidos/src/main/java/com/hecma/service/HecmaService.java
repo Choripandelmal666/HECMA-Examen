@@ -278,9 +278,16 @@ public class HecmaService {
 		return itemsDe(carrito);
 	}
 
-	public PedidoResponse crearPedido(PedidoRequest datos) {
+	public PedidoResponse crearPedidoPendiente(PedidoRequest datos) {
 		if (datos.nombre == null || datos.nombre.isBlank() || datos.direccion == null || datos.direccion.isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completa nombre y dirección de entrega.");
+		}
+		String correo = datos.correo == null ? "" : datos.correo.trim();
+		if (correo.isBlank() && datos.usuarioId != null) {
+			correo = usuarioObligatorio(datos.usuarioId).getCorreo();
+		}
+		if (!correoValido(correo)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingresa un correo válido para enviar la confirmación.");
 		}
 		List<ItemRequest> items = datos.items == null ? new ArrayList<>() : datos.items;
 		if (items.isEmpty() && datos.usuarioId != null) {
@@ -303,26 +310,85 @@ public class HecmaService {
 		}
 		pedido.setNombreEntrega(datos.nombre.trim());
 		pedido.setDireccion(datos.direccion.trim());
-		pedido.setEstado("pagado");
+		pedido.setCorreoPago(correo);
+		pedido.setEstado("pendiente");
 		BigDecimal total = BigDecimal.ZERO;
 		for (ItemRequest item : items) {
 			int cantidad = item.cantidad == null ? 1 : item.cantidad;
-			BigDecimal precio = item.precio != null ? item.precio : precioCobrado(productoObligatorio(idDeItem(item)));
+			if (cantidad < 1 || idDeItem(item) == null || idDeItem(item).isBlank()) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El carrito contiene un producto inválido.");
+			}
+			Producto producto = productoObligatorio(idDeItem(item));
+			BigDecimal precio = precioCobrado(producto).setScale(0, RoundingMode.HALF_UP);
 			PedidoItem fila = new PedidoItem();
 			fila.setPedido(pedido);
-			fila.setProductoId(idDeItem(item));
-			fila.setNombre(item.nombre == null ? idDeItem(item) : item.nombre);
+			fila.setProductoId(producto.getId());
+			fila.setNombre(producto.getNombre());
 			fila.setPrecio(precio);
 			fila.setCantidad(cantidad);
 			pedido.getItems().add(fila);
 			total = total.add(precio.multiply(BigDecimal.valueOf(cantidad)));
 		}
 		pedido.setTotal(total);
-		pedidoRepository.save(pedido);
-		if (datos.usuarioId != null) {
-			reemplazarCarrito(datos.usuarioId, List.of());
-		}
+		pedidoRepository.saveAndFlush(pedido);
 		return aPedido(pedido);
+	}
+
+	public DatosConfirmacionPedido datosConfirmacionPedido(String token) {
+		Pedido pedido = pedidoRepository.findByTransbankToken(token)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado."));
+		return new DatosConfirmacionPedido(pedido.getCorreoPago(), aPedido(pedido));
+	}
+
+	public PedidoResponse buscarPedidoPorToken(String token) {
+		return pedidoRepository.findByTransbankToken(token).map(this::aPedido).orElse(null);
+	}
+
+	public void registrarTransbank(Long pedidoId, String token, String buyOrder) {
+		Pedido pedido = pedidoRepository.findById(pedidoId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado."));
+		pedido.setTransbankToken(token);
+		pedido.setTransbankBuyOrder(buyOrder);
+		pedidoRepository.save(pedido);
+	}
+
+	public boolean confirmarTransbank(String token, String buyOrder, BigDecimal amount, int responseCode, String status) {
+		Pedido pedido = pedidoRepository.findByTransbankToken(token).orElse(null);
+		if (pedido == null || !buyOrder.equals(pedido.getTransbankBuyOrder())) {
+			return false;
+		}
+		if ("pagado".equals(pedido.getEstado())) {
+			return true;
+		}
+		if (!"pendiente".equals(pedido.getEstado())) {
+			return false;
+		}
+		if (responseCode != 0 || !"AUTHORIZED".equals(status)
+				|| amount == null || amount.compareTo(pedido.getTotal()) != 0) {
+			pedido.setEstado("rechazado");
+			return false;
+		}
+		pedido.setEstado("pagado");
+		if (pedido.getUsuario() != null) {
+			reemplazarCarrito(pedido.getUsuario().getId(), List.of());
+		}
+		return true;
+	}
+
+	public void cancelarTransbankPorToken(String token) {
+		pedidoRepository.findByTransbankToken(token).ifPresent(pedido -> {
+			if ("pendiente".equals(pedido.getEstado())) {
+				pedido.setEstado("cancelado");
+			}
+		});
+	}
+
+	public void cancelarTransbank(String buyOrder) {
+		pedidoRepository.findByTransbankBuyOrder(buyOrder).ifPresent(pedido -> {
+			if ("pendiente".equals(pedido.getEstado())) {
+				pedido.setEstado("cancelado");
+			}
+		});
 	}
 
 	public List<PedidoResponse> listarPedidos() {
@@ -339,6 +405,9 @@ public class HecmaService {
 	public MensajeResponse crearMensaje(ContactoRequest datos) {
 		if (datos.nombre == null || datos.nombre.isBlank() || datos.comentario == null || datos.comentario.isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nombre y comentario son obligatorios.");
+		}
+		if (datos.correo != null && !datos.correo.isBlank() && !correoValido(datos.correo.trim())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingresa un correo válido.");
 		}
 		MensajeContacto mensaje = new MensajeContacto();
 		mensaje.setNombre(datos.nombre.trim());
@@ -696,6 +765,13 @@ public class HecmaService {
 		}
 		return item.id;
 	}
+
+	private boolean correoValido(String correo) {
+		return correo != null && correo.length() <= 254
+				&& correo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+	}
+
+	public record DatosConfirmacionPedido(String correo, PedidoResponse pedido) {}
 
 	private String texto(String valor, String porDefecto) {
 		return valor == null || valor.isBlank() ? porDefecto : valor;

@@ -54,6 +54,13 @@ export function crearPedido(pedido) {
   })
 }
 
+export function iniciarPagoTransbank(pedido) {
+  return pedirJSON(`${API_URL}/pagos/transbank/iniciar`, {
+    method: 'POST',
+    body: JSON.stringify(pedido),
+  })
+}
+
 export function pedidosDeUsuario(usuarioId) {
   return pedirJSON(`${API_URL}/pedidos/usuario/${usuarioId}`)
 }
