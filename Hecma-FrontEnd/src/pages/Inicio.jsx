@@ -39,7 +39,7 @@ export default function Inicio() {
             <p className="text-uppercase fw-bold mb-2 hero-kicker">Nuevos productos</p>
             <h1 className="display-5 mb-3">NUEVOS PRODUCTOS!!</h1>
             <p className="fs-5 mb-4">
-              Mantenedor de pisos J&P especial para tu hogar.
+              Descubre nuestra nueva línea de productos de limpieza para el hogar y el local. Calidad y precio al detalle, para que mantengas tus espacios impecables.
             </p>
             <div className="d-flex flex-wrap gap-3">
               <Link to="/productos/mantenedor-pisos-900" className="btn btn-primary fw-bold px-4">
@@ -76,7 +76,7 @@ export default function Inicio() {
 
       <section>
         <div className="text-center mb-4">
-          <h2>Catálogo de la distribuidora</h2>
+          <h2>También te puede interesar...</h2>
           <p>Aseo para el hogar y el local, con precio al detalle.</p>
         </div>
         <div className="row g-4 justify-content-center">
