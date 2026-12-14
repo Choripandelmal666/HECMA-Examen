@@ -38,35 +38,6 @@ a:hover {
   color: #08357a;
 }
 
-.pm-marquee-wrap {
-  background-color: #ffe14a;
-  color: #0b3d91;
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 10px 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.pm-marquee-track {
-  display: flex;
-  gap: 3rem;
-  width: max-content;
-  animation: marquee 22s linear infinite;
-}
-
-.pm-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #0b3d91;
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
 .navbar-custom {
   background-color: #0b5ed7 !important;
   border-bottom: 4px solid #ffe14a;
@@ -264,7 +235,7 @@ a:hover {
   width: 100%;
   height: 240px;
   object-fit: contain;
-  background: #111111;
+  background: #fff;
 }
 
 .hero-hecma {
@@ -297,7 +268,7 @@ a:hover {
   color: #0b5ed7;
 }
 
-/* HECMA personal visual system */
+
 
 html { scroll-behavior: smooth; }
 
@@ -325,26 +296,52 @@ h1, h2, h3, h4, h5,
 h1 { line-height: 1.08; }
 
 .pm-marquee-wrap {
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  background: #075bff;
-  color: #ffffff;
-  border: 0;
-  border-bottom: 0;
-  padding: 7px 0;
+  overflow: hidden;
+  background: var(--hecma-blue);
+  color: white;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
-.pm-marquee-track { gap: 3.5rem; }
-.pm-item { color: #ffffff; }
+.pm-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 34s linear infinite;
+}
+
+.pm-grupo {
+  display: flex;
+  flex: none;
+  min-width: 100vw;
+  align-items: center;
+  justify-content: space-around;
+  min-height: 34px;
+}
+
+.pm-item {
+  white-space: nowrap;
+  padding-inline: 1.6rem;
+}
+
+.pm-marquee-wrap:hover .pm-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-marquee-track { animation: none; width: 100%; }
+  .pm-grupo { min-width: 0; width: 100%; flex-wrap: wrap; padding-block: 6px; gap: 5px; }
+  .pm-grupo[aria-hidden="true"] { display: none; }
+}
 
 .navbar-custom {
   min-height: 145px;
-  background: #ffffff !important;
-  border-top: 34px solid #075bff;
+  background: var(--hecma-yellow) !important;
+  border-top: 0;
   border-bottom: 0;
   box-shadow: 0 1px 0 rgba(17, 36, 64, 0.06);
   padding: 10px 5.5%;
@@ -369,7 +366,7 @@ h1 { line-height: 1.08; }
 
 .navbar-custom .navbar-brand,
 .navbar-custom .nav-link {
-  color: #075bff !important;
+  color: #003bb1 !important;
   font-family: "Orbitron", sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -377,19 +374,40 @@ h1 { line-height: 1.08; }
   text-transform: uppercase;
 }
 
+.navbar-custom .navbar-text {
+  color: var(--hecma-blue-dark);
+}
+
+.navbar-custom .btn-outline-light {
+  color: #003bb1;
+  background: var(--hecma-yellow);
+  border: 2px solid #003bb1;
+  padding-inline: 16px;
+}
+
+.navbar-custom .btn-outline-light:is(:hover, :focus-visible, :active) {
+  background: #003bb1;
+  color: #fff;
+  border-color: #003bb1;
+}
+
+.navbar-custom .navbar-toggler-icon {
+  filter: brightness(0.2);
+}
+
 .navbar-custom .nav-link {
   min-height: 43px;
   display: inline-flex;
   align-items: center;
-  border-left: 1px solid #d5def4;
+  border-left: 1px solid rgba(17, 36, 64, .23);
   padding: 0 20px !important;
   transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
 }
 
 .navbar-custom .nav-link:hover,
 .navbar-custom .nav-link.active {
-  background: #f1f5ff;
-  color: #003bb1 !important;
+  background: #003bb1;
+  color: #fff !important;
   transform: translateY(-1px);
 }
 
@@ -465,9 +483,45 @@ h1 { line-height: 1.08; }
 .foto-producto {
   height: 250px;
   object-fit: contain;
-  background: #f8f8f8;
+  background: #fff;
   border-bottom: 1px solid #dce1ea;
   transition: transform 0.35s ease;
+}
+
+img[src$="/imagenes/cloro-gel.jpg"] {
+  content: url("/referencia-hecma/products/cloro-gel-900ml.png");
+}
+
+img[src$="/imagenes/desengrasante-cocina.jpg"] {
+  content: url("/referencia-hecma/products/pdf-318.png");
+}
+
+img[src$="/imagenes/detergente-polvo.jpg"] {
+  content: url("/referencia-hecma/products/pdf-450.png");
+}
+
+img[src$="/imagenes/detergente-rosa.jpg"] {
+  content: url("/referencia-hecma/products/pdf-426.png");
+}
+
+img[src$="/imagenes/lavaloza-citricos.jpg"] {
+  content: url("/referencia-hecma/products/pdf-342.png");
+}
+
+img[src$="/imagenes/lavaloza-limon.jpg"] {
+  content: url("/referencia-hecma/products/pdf-354.png");
+}
+
+img[src$="/imagenes/limpia-vidrios.jpg"] {
+  content: url("/referencia-hecma/products/pdf-306.png");
+}
+
+img[src$="/imagenes/mantenedor-pisos-5l.jpg"] {
+  content: url("/referencia-hecma/products/pdf-294.png");
+}
+
+img[src$="/imagenes/multiproposito-pino.jpg"] {
+  content: url("/referencia-hecma/products/pdf-312.png");
 }
 
 .card-producto:hover .foto-producto { transform: scale(1.025); }
@@ -505,7 +559,7 @@ h1 { line-height: 1.08; }
   min-height: 520px;
   display: flex;
   align-items: center;
-  background: linear-gradient(90deg, #f2f2f2 72%, #ffe500 72%);
+  background: transparent;
   border: 0;
   border-radius: 0;
   padding: 42px 5%;
@@ -633,8 +687,7 @@ h1 { line-height: 1.08; }
 
 .hero-hecma {
   position: relative;
-  background:
-    linear-gradient(90deg, #f2f2f2 0 72%, #ffe500 72% 100%);
+  background: transparent;
 }
 
 .hero-hecma .row {
@@ -655,7 +708,7 @@ h1 { line-height: 1.08; }
   background: transparent;
   border: 0;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
 }
 
 .hero-hecma .carousel-control-prev,
@@ -685,11 +738,11 @@ h1 { line-height: 1.08; }
     position: absolute;
     left: 16px;
     right: 16px;
-    top: 178px;
+    top: 100%;
     z-index: 20;
     display: none;
     flex-direction: column;
-    background: #ffffff;
+    background: var(--hecma-yellow);
     border: 1px solid #dce1ea;
     box-shadow: 12px 12px 0 rgba(7, 91, 255, 0.10);
   }
@@ -707,7 +760,7 @@ h1 { line-height: 1.08; }
 
 @media (max-width: 991px) {
   main.container { width: calc(100% - 32px); }
-  .navbar-custom { min-height: 115px; border-top-width: 34px; padding: 8px 20px; }
+  .navbar-custom { min-height: 115px; padding: 8px 20px; }
   .navbar-logo { width: 135px; height: 100px; }
   .navbar-custom .nav-link { padding: 0 12px !important; font-size: 11px; }
 }
@@ -739,7 +792,7 @@ h1 { line-height: 1.08; }
 }
 
 .catalogo-cabecera {
-  background: #ffffff;
+  background: var(--hecma-yellow);
   border-bottom: 1px solid #dce1ea;
   padding: 52px max(22px, calc((100vw - 1168px) / 2));
 }
@@ -866,7 +919,7 @@ h1 { line-height: 1.08; }
 
 .catalogo-grid .foto-producto {
   height: 220px;
-  background: #f8f8f8;
+  background: #fff;
   object-fit: contain;
 }
 
@@ -889,12 +942,12 @@ h1 { line-height: 1.08; }
 
 @media (max-width: 767px) {
   main.container { width: calc(100% - 32px); }
-  .navbar-custom { min-height: 82px; border-top-width: 34px; padding: 6px 16px; }
+  .navbar-custom { min-height: 82px; padding: 6px 16px; }
   .navbar-logo { width: 108px; height: 78px; }
   .navbar-custom > .container { min-height: 78px; }
   .navbar-custom .navbar-nav { flex-direction: column; align-items: flex-start; }
   .navbar-custom .nav-link { width: 100%; border-left: 0; border-top: 1px solid #dce1ea; }
-  .hero-hecma { min-height: 420px; background: linear-gradient(#f2f2f2 72%, #ffe500 72%); padding: 30px 20px 52px; }
+  .hero-hecma { min-height: 420px; background: transparent; padding: 30px 20px 52px; }
   .hero-hecma h1 { font-size: 36px; letter-spacing: 2px; }
   .carrusel-hecma .foto-producto { height: 260px; }
   .carrito-flotante { right: 12px; bottom: 12px; }
@@ -921,4 +974,19 @@ h1 { line-height: 1.08; }
   .catalogo-grid > .col-md-6,
   .catalogo-grid > .col-lg-4 { width: 100%; max-width: 100%; }
   .catalogo-grid .foto-producto { height: 240px; }
+}
+
+img[src$="/imagenes/trapero.jpg"] {
+  content: url("/referencia-hecma/products/pdf-006.png");
+  background-color: white;
+}
+
+img[src$="/imagenes/papelero.jpg"] {
+  --silueta-papelero: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22217%22%20height%3D%22276%22%20viewBox%3D%220%200%20217%20276%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M35%206%20Q106%206%20184%2013%20Q190%2013%20192%2024%20L196%2039%20L197%2066%20Q207%2068%20207%2071%20L206%2085%20L198%2086%20L172%20250%20Q170%20262%20155%20265%20Q98%20272%2055%20264%20Q38%20261%2037%20248%20L18%2079%20L11%2078%20L11%2063%20L21%2060%20L24%2031%20Z%22/%3E%3C/svg%3E");
+  -webkit-mask: var(--silueta-papelero) center / contain no-repeat;
+  mask: var(--silueta-papelero) center / contain no-repeat;
+}
+
+.card-producto > a:has(img[src$="/imagenes/papelero.jpg"]) {
+  background: white;
 }

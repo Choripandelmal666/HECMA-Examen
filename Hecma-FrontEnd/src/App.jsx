@@ -127,14 +127,14 @@ function App() {
     <BrowserRouter>
       <div className="pm-marquee-wrap">
         <div className="pm-marquee-track">
-          <span className="pm-item">Precio especial sobre 3 unidades</span>
-          <span className="pm-item">Despacho a todo Chile</span>
-          <span className="pm-item">HECMA Comercializadora</span>
-          <span className="pm-item">Precio especial sobre 3 unidades</span>
-          <span className="pm-item">Despacho a todo Chile</span>
-          <span className="pm-item">HECMA Comercializadora</span>
+          {[0, 1].map((copia) => (
+            <div className="pm-grupo" key={copia} aria-hidden={copia === 1}>
+              {avisos.map((aviso) => <span className="pm-item" key={aviso}>{aviso}</span>)}
+            </div>
+          ))}
         </div>
       </div>
+
       <Navbar />
       <main className="container py-4">
         <Routes>
@@ -179,5 +179,16 @@ function App() {
     </BrowserRouter>
   )
 }
+
+const avisos = [
+  'HECMA Comercializadora',
+  'Despacho a todo Chile',
+  '+56 9 5738 6169',
+  'Productos de limpieza para el hogar y el comercio',
+  'hecmadistribuidora@gmail.com',
+  'Precio especial sobre 3 unidades',
+  'Pago con Webpay Plus',
+  'Confirmación de compra por correo',
+]
 
 export default App
